@@ -23,6 +23,7 @@
 #include "asi_base.h"
 #include "asi_cooler_power.h"
 #include "asi_helpers.h"
+#include "asi_streaming.h"
 #include "usb_utils.h"
 
 #include "config.h"
@@ -56,8 +57,8 @@ const char *ASIBase::getBayerString() const
 void ASIBase::workerStreamVideo(const std::atomic_bool &isAboutToQuit)
 {
     ASI_ERROR_CODE ret;
-    double ExposureRequest = 1.0 / Streamer->getTargetFPS();
-    long uSecs = static_cast<long>(ExposureRequest * 950000.0);
+    double ExposureRequest = Streamer->getTargetExposure();
+    long uSecs = ASIStreaming::exposureMicroseconds(ExposureRequest);
 
     ret = ASISetControlValue(mCameraInfo.CameraID, ASI_EXPOSURE, uSecs, ASI_FALSE);
     if (ret != ASI_SUCCESS)
